@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧建築效益極大化策略 | 互動規劃指引</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Professional - Stone/Neutral background with Teal (Efficiency) and Amber (Warning) accents. Designed to feel architectural and calm. -->
+    
+    <!-- Application Structure Plan: 
+         The app is designed as a "Strategic Planning Dashboard". 
+         1. Hero Section: Sets the context of the ROI problem.
+         2. Interactive Strategy Hub: A tab-based exploration area where users click through the 5 strategies. 
+            - Strategy 1 uses a visual flow diagram (HTML/CSS) to contrast architecture.
+            - Strategy 2 uses a dynamic Chart.js bar chart to demonstrate cost savings from "Right-Sizing".
+            - Strategy 3 uses a Chart.js line chart to simulate "Before/After" commissioning performance.
+            - Strategy 4 uses a CSS interaction to show data parsing efficiency.
+            - Strategy 5 uses a UI Toggle simulation to switch between "Engineer View" and "Manager View".
+         3. Self-Assessment Tool: An interactive checklist from the report that calculates a "Readiness Score".
+         This structure transforms static text into active simulation, helping decision-makers visualize the *consequences* of their planning choices.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Strategy 1 (Decoupling): HTML/CSS Flowchart. Goal: Visualize architecture. Interaction: Static clear comparison. Justification: Shows the "bottleneck" of gateways vs. open IP visually without SVGs.
+         2. Strategy 2 (Right-Sizing): Dynamic Bar Chart. Goal: Inform on cost impact. Interaction: Buttons to add/remove "useless points" and see License Fees drop. Justification: Quantifies the abstract concept of "Right-Sizing".
+         3. Strategy 3 (Commissioning): Line Chart. Goal: Compare efficiency. Interaction: Toggle "Cx Mode" to smooth the erratic control curve. Justification: Visually proves how logic errors cause energy waste.
+         4. Strategy 4 (Naming): Text/CSS Animation. Goal: Demonstrate AI readiness. Interaction: "Parse Data" button. Justification: Shows how standard tags make data readable instantly.
+         5. Strategy 5 (UI/UX): DOM Manipulation. Goal: UX contrast. Interaction: Switch role views. Justification: Directly experiences the difference between "Engineering" and "Management" interfaces.
+         
+         Libraries: Chart.js for data viz. Tailwind for layout/styling. Vanilla JS for logic.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. All icons are FontAwesome (font-based). -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fafaf9; /* stone-50 */
+            color: #1c1917; /* stone-900 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-btn.active {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+            border-left: 4px solid #134e4a; /* teal-900 */
+        }
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .scenario-card {
+            transition: transform 0.2s;
+        }
+        .scenario-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-stone-900 text-stone-50 py-12 px-4 sm:px-6 lg:px-8 shadow-lg">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-2">智慧建築系統規劃<br><span class="text-teal-400">效益極大化策略報告</span></h1>
+                    <p class="text-stone-400 text-lg max-w-2xl mt-4">
+                        拒絕孤島式建置，從規劃階段鎖定全生命週期成本 (TCO) 最佳化。
+                        本互動指南將引導您執行 5 項關鍵策略，確保系統具備開放性、經濟性與可擴充性。
+                    </p>
+                </div>
+                <div class="flex flex-col items-center bg-stone-800 p-4 rounded-lg border border-stone-700">
+                    <span class="text-stone-400 text-sm mb-1">目標效益</span>
+                    <div class="flex space-x-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-teal-400">↓ 20%</div>
+                            <div class="text-xs text-stone-300">維運成本</div>
+                        </div>
+                        <div class="text-center border-l border-stone-600 pl-4">
+                            <div class="text-2xl font-bold text-amber-400">↑ 100%</div>
+                            <div class="text-xs text-stone-300">系統擴充性</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Introduction Paragraph -->
+        <div class="mb-10 bg-white p-6 rounded-lg shadow-sm border-l-4 border-teal-600">
+            <h2 class="text-xl font-bold text-stone-800 mb-2">關於本互動報告</h2>
+            <p class="text-stone-600 leading-relaxed">
+                傳統機電系統常面臨維護成本高、資料整合難的困境。下方互動區域將報告中的五大核心策略轉化為實際模擬情境。
+                請點擊左側導覽列的策略項目，探索如何透過「軟硬體解耦」、「點位優化」、「驗證調校」等具體手段，
+                解決 Vendor Lock-in 問題並提升真實能源效率。
+            </p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- Navigation Sidebar -->
+            <nav class="lg:w-1/4 flex flex-col space-y-2">
+                <button onclick="switchTab(0)" id="nav-0" class="nav-btn active text-left px-6 py-4 bg-white rounded-lg shadow-sm hover:bg-stone-50 font-semibold flex items-center justify-between group">
+                    <span>1. 軟硬體解耦</span>
+                    <i class="fas fa-unlock-alt opacity-50 group-hover:opacity-100"></i>
+                </button>
+                <button onclick="switchTab(1)" id="nav-1" class="nav-btn text-left px-6 py-4 bg-white rounded-lg shadow-sm hover:bg-stone-50 font-semibold flex items-center justify-between group">
+                    <span>2. 點位價值分析</span>
+                    <i class="fas fa-filter opacity-50 group-hover:opacity-100"></i>
+                </button>
+                <button onclick="switchTab(2)" id="nav-2" class="nav-btn text-left px-6 py-4 bg-white rounded-lg shadow-sm hover:bg-stone-50 font-semibold flex items-center justify-between group">
+                    <span>3. 驗證與調校 (Cx)</span>
+                    <i class="fas fa-chart-line opacity-50 group-hover:opacity-100"></i>
+                </button>
+                <button onclick="switchTab(3)" id="nav-3" class="nav-btn text-left px-6 py-4 bg-white rounded-lg shadow-sm hover:bg-stone-50 font-semibold flex items-center justify-between group">
+                    <span>4. 標準化命名</span>
+                    <i class="fas fa-tags opacity-50 group-hover:opacity-100"></i>
+                </button>
+                <button onclick="switchTab(4)" id="nav-4" class="nav-btn text-left px-6 py-4 bg-white rounded-lg shadow-sm hover:bg-stone-50 font-semibold flex items-center justify-between group">
+                    <span>5. UI/UX 與維運</span>
+                    <i class="fas fa-users-cog opacity-50 group-hover:opacity-100"></i>
+                </button>
+            </nav>
+
+            <!-- Dynamic Content Area -->
+            <section class="lg:w-3/4 bg-white rounded-xl shadow-md p-6 min-h-[500px] border border-stone-100 relative">
+                
+                <!-- Strategy 1: Decoupling -->
+                <div id="content-0" class="strategy-content animate-fade-in">
+                    <div class="border-b border-stone-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-stone-800">策略一：破除「孤島式」採購，強制「軟硬體解耦」</h2>
+                        <p class="text-stone-500 mt-2">核心目標：確保系統開放性，杜絕廠商綁架 (Vendor Lock-in)。</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-6">
+                        <div class="bg-red-50 p-6 rounded-lg border border-red-100">
+                            <h3 class="font-bold text-red-800 mb-3"><i class="fas fa-times-circle mr-2"></i>傳統封閉作法</h3>
+                            <div class="flex flex-col items-center space-y-3 text-sm text-stone-600">
+                                <div class="bg-white p-3 border border-stone-300 rounded shadow-sm w-full text-center">空調/電力/消防 (不同廠商)</div>
+                                <div class="text-red-500 font-bold">↓ 專屬私有協定</div>
+                                <div class="bg-stone-800 text-white p-2 rounded w-3/4 text-center text-xs">昂貴閘道器 (Gateway)</div>
+                                <div class="text-red-500 font-bold">↓ 轉換瓶頸</div>
+                                <div class="bg-stone-200 p-3 rounded w-full text-center text-stone-400">中央監控 (被綁架)</div>
+                            </div>
+                            <p class="text-xs text-red-600 mt-4 font-semibold">後果：維修只能找原廠，報價無法比較。</p>
+                        </div>
+
+                        <div class="bg-teal-50 p-6 rounded-lg border border-teal-100">
+                            <h3 class="font-bold text-teal-800 mb-3"><i class="fas fa-check-circle mr-2"></i>最大效益作法</h3>
+                            <div class="flex flex-col items-center space-y-3 text-sm text-stone-600">
+                                <div class="bg-white p-3 border border-teal-300 rounded shadow-sm w-full text-center ring-2 ring-teal-100">設備內建標準通訊卡</div>
+                                <div class="text-teal-600 font-bold">↓ 直通 BACnet/IP, Modbus TCP</div>
+                                <div class="bg-teal-600 text-white p-3 rounded w-full text-center shadow-md">中央監控平台 (開放架構)</div>
+                            </div>
+                            <div class="mt-8 bg-white p-3 rounded border border-teal-200 text-xs text-teal-700">
+                                <strong>RFP 具體執行：</strong><br>
+                                規定所有設備必須內建標準通訊介面，嚴禁使用外部轉換器。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 2: Right-Sizing -->
+                <div id="content-1" class="strategy-content hidden">
+                    <div class="border-b border-stone-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-stone-800">策略二：定義「真正有用」的數據點 (Right-Sizing)</h2>
+                        <p class="text-stone-500 mt-2">核心目標：點位價值分析，避免過度設計導致的高昂授權費。</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 items-center">
+                        <div>
+                            <p class="text-stone-600 mb-4">
+                                許多規劃為了「看起來厲害」而監控成千上萬個點位，但 80% 從未被使用。
+                                請嘗試使用下方按鈕進行「點位價值分析」，觀察對軟體授權成本的影響。
+                            </p>
+                            <div class="space-y-3">
+                                <button onclick="updateCostChart('bloated')" class="w-full text-left p-3 rounded border border-stone-200 hover:bg-red-50 transition-colors flex items-center justify-between">
+                                    <span><i class="fas fa-layer-group text-red-500 mr-2"></i> 全包式規劃 (10,000 點)</span>
+                                    <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">高成本</span>
+                                </button>
+                                <button onclick="updateCostChart('optimized')" class="w-full text-left p-3 rounded border border-teal-200 bg-teal-50 hover:bg-teal-100 transition-colors flex items-center justify-between shadow-sm">
+                                    <span><i class="fas fa-crosshairs text-teal-600 mr-2"></i> 價值導向規劃 (2,500 點)</span>
+                                    <span class="text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded">推薦</span>
+                                </button>
+                            </div>
+                            <div class="mt-6 p-4 bg-stone-100 rounded text-sm text-stone-600">
+                                <strong>判斷準則：</strong>
+                                <ul class="list-disc pl-5 mt-2 space-y-1">
+                                    <li>必要：FCU 回風溫度 (控制用)</li>
+                                    <li>非必要：FCU 電壓值 (除非關鍵機房)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-inner border border-stone-200">
+                            <h4 class="text-center text-sm font-semibold mb-2">軟體授權費與硬體成本預估</h4>
+                            <div class="chart-container">
+                                <canvas id="costChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 3: Commissioning -->
+                <div id="content-2" class="strategy-content hidden">
+                    <div class="border-b border-stone-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-stone-800">策略三：納入「驗證與調校 (Cx)」預算</h2>
+                        <p class="text-stone-500 mt-2">核心目標：確保邏輯正確與感測精準，避免系統依錯誤數據運作。</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-stone-600 mb-4">
+                            系統「能動」不代表「準確」。下方模擬展示了冰水主機在有無經過 Cx 驗證下的運轉效率差異。
+                            未經驗證的系統常因感測器誤差導致頻繁加卸載 (Hunting)，造成能源浪費。
+                        </p>
+                        <div class="flex justify-center space-x-4 mb-6">
+                            <button onclick="toggleCx(false)" id="btn-no-cx" class="px-4 py-2 rounded bg-stone-200 text-stone-600 hover:bg-stone-300 font-semibold">未驗證狀態</button>
+                            <button onclick="toggleCx(true)" id="btn-cx" class="px-4 py-2 rounded bg-teal-600 text-white shadow hover:bg-teal-700 font-semibold">啟用 Cx 調校後</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-900 p-4 rounded-lg shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="text-stone-100 text-sm"><i class="fas fa-bolt text-yellow-400 mr-2"></i>冰水主機耗能監測 (kW)</h4>
+                            <span id="cx-status" class="text-xs px-2 py-1 rounded bg-red-500 text-white">狀態：邏輯異常</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cxChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                         <div class="p-3 bg-red-50 text-red-700 rounded border border-red-100">
+                             <strong>常見問題：</strong> 感測顯示 25°C，實際 24°C，導致無效運轉。
+                         </div>
+                         <div class="p-3 bg-teal-50 text-teal-700 rounded border border-teal-100">
+                             <strong>Cx 要求：</strong> 誤差需在 ±0.5°C 內，且需驗證卸載邏輯。
+                         </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 4: Naming Standards -->
+                <div id="content-3" class="strategy-content hidden">
+                    <div class="border-b border-stone-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-stone-800">策略四：標準化命名規則 (Tagging)</h2>
+                        <p class="text-stone-500 mt-2">核心目標：數據結構化，為 AI 診斷與 EMS 系統鋪路。</p>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="w-full md:w-1/2">
+                            <h3 class="font-bold text-stone-700 mb-3">場景：導入 AI 節能診斷系統</h3>
+                            <p class="text-sm text-stone-600 mb-4">
+                                當您希望導入 AI 系統時，如果 A 棟和 B 棟的命名邏輯不同，AI 將無法識別數據。
+                                採用 Project Haystack 或 Brick Schema 可實現「隨插即用」。
+                            </p>
+                            <button onclick="runNamingSim()" class="bg-stone-800 text-white px-4 py-2 rounded hover:bg-stone-700 transition w-full">
+                                <i class="fas fa-play mr-2"></i> 執行數據整合模擬
+                            </button>
+                            <div class="mt-4 text-sm text-stone-500">
+                                <strong>效益：</strong> 節省數百萬元的程式重新整合與資料清洗費用。
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-1/2 bg-stone-100 p-4 rounded-lg font-mono text-xs border border-stone-300 h-64 overflow-y-auto" id="terminal-output">
+                            <div class="text-stone-400">// 系統日誌...</div>
+                            <div class="mt-2">等待指令...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 5: UI/UX -->
+                <div id="content-4" class="strategy-content hidden">
+                    <div class="border-b border-stone-200 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold text-stone-800">策略五：重視 UI/UX 與維運人員介入</h2>
+                        <p class="text-stone-500 mt-2">核心目標：打造「有人用」的系統，依職能設計儀表板。</p>
+                    </div>
+
+                    <p class="text-stone-600 mb-4">最貴的系統就是「買了但沒人用」。請切換不同視角，體驗工程師導向與使用者導向的差異。</p>
+
+                    <div class="flex justify-center space-x-4 mb-4">
+                        <button onclick="switchRole('engineer')" class="role-btn px-4 py-2 rounded border border-stone-300 hover:bg-stone-100 text-sm font-medium">工程師視角 (傳統)</button>
+                        <button onclick="switchRole('manager')" class="role-btn px-4 py-2 rounded bg-teal-600 text-white shadow text-sm font-medium">物管人員視角 (推薦)</button>
+                    </div>
+
+                    <div id="ui-container" class="border-4 border-stone-800 rounded-xl overflow-hidden h-80 bg-stone-50 relative">
+                        <!-- Content injected by JS -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Checklist Section -->
+        <section class="mt-12 bg-white rounded-xl shadow-lg p-8 border-t-4 border-amber-500">
+            <h2 class="text-2xl font-bold text-stone-800 mb-6 flex items-center">
+                <i class="fas fa-clipboard-check text-amber-500 mr-3"></i> 效益評估檢核表 (Self-Assessment)
+            </h2>
+            <p class="text-stone-600 mb-6">在規劃書送出前，請自我檢核以下三個關鍵維度，確保長遠效益。</p>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="checklist-item p-4 border border-stone-200 rounded hover:shadow-md transition">
+                    <label class="flex items-start space-x-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-5 h-5 text-teal-600 rounded focus:ring-teal-500" onchange="calcScore()">
+                        <div>
+                            <span class="font-bold block text-stone-800">TCO (總擁有成本)</span>
+                            <span class="text-sm text-stone-500">我已確認硬體非封閉規格，未為了省初期 10% 費用而犧牲長期維護彈性。</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="checklist-item p-4 border border-stone-200 rounded hover:shadow-md transition">
+                    <label class="flex items-start space-x-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-5 h-5 text-teal-600 rounded focus:ring-teal-500" onchange="calcScore()">
+                        <div>
+                            <span class="font-bold block text-stone-800">可擴充性 (Scalability)</span>
+                            <span class="text-sm text-stone-500">系統架構能直接整合未來需求（如充電樁），無需購買第二套系統。</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="checklist-item p-4 border border-stone-200 rounded hover:shadow-md transition">
+                    <label class="flex items-start space-x-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-5 h-5 text-teal-600 rounded focus:ring-teal-500" onchange="calcScore()">
+                        <div>
+                            <span class="font-bold block text-stone-800">自動化程度 (Automation)</span>
+                            <span class="text-sm text-stone-500">系統具備主動執行應變程序的能力，而不僅僅是異常時亮紅燈。</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div id="score-feedback" class="mt-6 p-4 rounded bg-stone-100 text-center font-bold text-stone-400">
+                請勾選以上項目以評估您的規劃完善度。
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center mt-12">
+        <p class="text-sm">基於「智慧建築/機電系統規劃效益極大化策略報告」生成之互動指南</p>
+    </footer>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            currentTab: 0,
+            charts: {},
+            cxEnabled: false,
+            score: 0
+        };
+
+        // --- Navigation Logic ---
+        function switchTab(index) {
+            // Update Tab UI
+            document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Update Content UI
+            document.querySelectorAll('.strategy-content').forEach((content, i) => {
+                if (i === index) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+
+            state.currentTab = index;
+
+            // Trigger visual inits if needed
+            if(index === 1) initCostChart();
+            if(index === 2) initCxChart();
+            if(index === 4) switchRole('engineer'); // Reset to default
+        }
+
+        // --- Strategy 2: Cost Chart (Chart.js) ---
+        function initCostChart() {
+            if (state.charts.cost) return; // Already inited
+
+            const ctx = document.getElementById('costChart').getContext('2d');
+            state.charts.cost = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['軟體授權費', '硬體建置費', '維運複雜度'],
+                    datasets: [{
+                        label: '傳統全包式 (10,000 點)',
+                        data: [100, 100, 100],
+                        backgroundColor: '#f87171', // red-400
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 120, title: { display: true, text: '相對成本指數 (%)' } }
+                    }
+                }
+            });
+            // Initial view
+            updateCostChart('bloated');
+        }
+
+        function updateCostChart(mode) {
+            if (!state.charts.cost) initCostChart();
+
+            const chart = state.charts.cost;
+            if (mode === 'bloated') {
+                chart.data.datasets = [{
+                    label: '傳統全包式 (10,000 點)',
+                    data: [100, 100, 100],
+                    backgroundColor: '#f87171'
+                }];
+            } else {
+                chart.data.datasets = [{
+                    label: '價值導向規劃 (2,500 點)',
+                    data: [25, 40, 30], // Big savings in license, moderate in hardware, high in simplicity
+                    backgroundColor: '#0d9488' // teal-600
+                }];
+            }
+            chart.update();
+        }
+
+        // --- Strategy 3: Cx Chart (Chart.js) ---
+        function initCxChart() {
+            if (state.charts.cx) return;
+
+            // Generate dummy data
+            const labels = Array.from({length: 24}, (_, i) => `${i}:00`);
+            // Erratic data (Hunting)
+            const dataNoCx = labels.map(() => 50 + Math.random() * 40); 
+            // Optimized data
+            const dataCx = labels.map((_, i) => {
+                // Simulate efficient load following curve
+                const hour = i;
+                if(hour < 6) return 20;
+                if(hour < 9) return 40;
+                if(hour < 18) return 60 + Math.sin(hour)*5;
+                return 30;
+            });
+
+            const ctx = document.getElementById('cxChart').getContext('2d');
+            state.charts.cx = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '耗能曲線 (kW)',
+                        data: dataNoCx,
+                        borderColor: '#facc15', // yellow-400
+                        borderWidth: 2,
+                        tension: 0.1, // Jittery
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+
+            // Store data for toggling
+            state.cxData = { raw: dataNoCx, optimized: dataCx };
+        }
+
+        function toggleCx(enable) {
+            if (!state.charts.cx) initCxChart();
+            
+            const chart = state.charts.cx;
+            const statusLabel = document.getElementById('cx-status');
+            
+            if (enable) {
+                chart.data.datasets[0].data = state.cxData.optimized;
+                chart.data.datasets[0].tension = 0.4; // Smooth
+                chart.data.datasets[0].borderColor = '#2dd4bf'; // teal-400
+                statusLabel.textContent = "狀態：最佳化運轉";
+                statusLabel.className = "text-xs px-2 py-1 rounded bg-teal-500 text-white";
+            } else {
+                chart.data.datasets[0].data = state.cxData.raw;
+                chart.data.datasets[0].tension = 0.1; // Jagged
+                chart.data.datasets[0].borderColor = '#facc15'; // yellow-400
+                statusLabel.textContent = "狀態：邏輯異常 (Hunting)";
+                statusLabel.className = "text-xs px-2 py-1 rounded bg-red-500 text-white";
+            }
+            chart.update();
+        }
+
+        // --- Strategy 4: Naming Simulation ---
+        function runNamingSim() {
+            const output = document.getElementById('terminal-output');
+            output.innerHTML = '<div class="text-stone-400">// 開始數據整合程序...</div>';
+            
+            const steps = [
+                { text: '> 讀取 A 棟數據源: "AHU-01_Temp"...', color: 'text-stone-600', delay: 500 },
+                { text: '> 讀取 B 棟數據源: "2F_Air_T"...', color: 'text-stone-600', delay: 1000 },
+                { text: '! 錯誤: 命名規則不一致，無法自動對應。', color: 'text-red-500 font-bold', delay: 1500 },
+                { text: '> 套用 Project Haystack 標準化標籤...', color: 'text-teal-600', delay: 2500 },
+                { text: '> 轉換 A 棟 -> tag: {air, temp, ahu, zone:1}', color: 'text-stone-600', delay: 3000 },
+                { text: '> 轉換 B 棟 -> tag: {air, temp, ahu, zone:2}', color: 'text-stone-600', delay: 3500 },
+                { text: '✓ 整合成功！AI 診斷模型已啟動。', color: 'text-green-600 font-bold', delay: 4200 }
+            ];
+
+            let cumulativeDelay = 0;
+            steps.forEach(step => {
+                setTimeout(() => {
+                    output.innerHTML += `<div class="${step.color} mt-1">${step.text}</div>`;
+                    output.scrollTop = output.scrollHeight;
+                }, step.delay);
+            });
+        }
+
+        // --- Strategy 5: UI Toggle ---
+        function switchRole(role) {
+            const container = document.getElementById('ui-container');
+            if (role === 'engineer') {
+                container.innerHTML = `
+                    <div class="bg-black p-4 h-full text-green-400 font-mono text-xs overflow-hidden">
+                        <div class="border-b border-green-800 pb-2 mb-2">RAW_DATA_VIEW :: ADMIN_MODE</div>
+                        <table class="w-full text-left">
+                            <tr class="border-b border-green-900"><th>ID</th><th>VAL</th><th>STAT</th><th>ERR</th></tr>
+                            <tr><td>P_001</td><td>24.5</td><td>1</td><td>0</td></tr>
+                            <tr><td>P_002</td><td>23.1</td><td>1</td><td>0</td></tr>
+                            <tr><td>P_003</td><td>--</td><td>0</td><td>1</td></tr>
+                            <tr><td>P_004</td><td>450</td><td>1</td><td>0</td></tr>
+                            <tr><td>P_005</td><td>60Hz</td><td>1</td><td>0</td></tr>
+                        </table>
+                        <div class="mt-4 text-red-500">Alert: P_003 Signal Lost</div>
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 hover:opacity-100 bg-black/50 transition-opacity">
+                        <span class="bg-white text-black p-2 rounded">物管人員：這我看不懂...</span>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="bg-stone-100 p-4 h-full flex flex-col items-center justify-center">
+                        <div class="grid grid-cols-2 gap-4 w-full max-w-sm">
+                            <div class="bg-white p-4 rounded-lg shadow text-center">
+                                <i class="fas fa-thermometer-half text-teal-500 text-2xl mb-2"></i>
+                                <div class="text-stone-500 text-xs">平均室溫</div>
+                                <div class="text-2xl font-bold text-stone-800">24.5°C</div>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow text-center">
+                                <i class="fas fa-exclamation-triangle text-amber-500 text-2xl mb-2"></i>
+                                <div class="text-stone-500 text-xs">異常告警</div>
+                                <div class="text-2xl font-bold text-stone-800">1 件</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 w-full max-w-sm bg-white p-3 rounded-lg shadow flex items-center justify-between">
+                            <span class="text-sm font-bold text-stone-700">今日能耗目標</span>
+                            <div class="w-32 bg-stone-200 rounded-full h-2.5">
+                                <div class="bg-teal-600 h-2.5 rounded-full" style="width: 70%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- Assessment Logic ---
+        function calcScore() {
+            const checks = document.querySelectorAll('input[type="checkbox"]:checked');
+            const score = checks.length;
+            const feedback = document.getElementById('score-feedback');
+            
+            if (score === 0) {
+                feedback.textContent = "請勾選以上項目以評估您的規劃完善度。";
+                feedback.className = "mt-6 p-4 rounded bg-stone-100 text-center font-bold text-stone-400";
+            } else if (score < 3) {
+                feedback.textContent = `評分：${score}/3。 尚有改進空間，請參考上方策略補強缺漏項目。`;
+                feedback.className = "mt-6 p-4 rounded bg-amber-100 text-center font-bold text-amber-700";
+            } else {
+                feedback.textContent = "評分：3/3。 完美！您的規劃已具備長期效益最大化的基礎。";
+                feedback.className = "mt-6 p-4 rounded bg-teal-100 text-center font-bold text-teal-700";
+            }
+        }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            switchTab(0);
+        });
+
+    </script>
+</body>
+</html>
